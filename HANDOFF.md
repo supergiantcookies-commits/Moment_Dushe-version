@@ -111,7 +111,7 @@ cd roast-mp && npm install && npm run build:mp-weixin   # 产物：dist/build/mp
 ## 7. 部署和预览（含踩过的坑）
 
 ### 网页版
-推送到 `main` → GitHub Actions 自动发布到 GitHub Pages，网址 https://supergiantcookies-commits.github.io/Moment_Dushe-version/ 。（老地址 `…/moment-prototype/roast/` 会自动跳到这里。）
+推送到 `main` → GitHub Actions 把 `index.html` 复制到 `gh-pages` 分支 → GitHub Pages 自动发布（Settings → Pages 的来源是 gh-pages 分支），网址 https://supergiantcookies-commits.github.io/Moment_Dushe-version/ 。（老地址 `…/moment-prototype/roast/` 会自动跳到这里。）
 
 ### 中转函数（不会自动部署！）
 改了 `proxy/aliyun-fc-index.mjs`，必须由产品负责人在阿里云函数计算控制台 → 华东1（杭州）→ `moment-proxy` → 代码 → 在 WebIDE 里改好 → 点**“部署代码”**。
