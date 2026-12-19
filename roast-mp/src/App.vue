@@ -1,6 +1,24 @@
 <script>
+// 体验版 / 开发版：自动打开“开发调试”。
+// 现在的中转用的是阿里云默认域名（没有 ICP 备案，不能登记为合法域名），
+// 只有开着调试才连得上；新版微信的“···”菜单里不一定有“开发调试”入口，所以在代码里开。
+// 正式版不会执行。换成云开发或备案域名后删掉这段。
+function ensureDebugOnTrial() {
+  // #ifdef MP-WEIXIN
+  try {
+    const env = wx.getAccountInfoSync().miniProgram.envVersion;
+    if (env !== "trial" && env !== "develop") return;
+    if (wx.getStorageSync("debug_enabled_v1")) return; // 已开过，避免反复重启
+    wx.setStorageSync("debug_enabled_v1", 1);
+    wx.setEnableDebug({ enableDebug: true }); // 会自动重启一次小程序
+  } catch (e) {}
+  // #endif
+}
+
 export default {
-  onLaunch() {},
+  onLaunch() {
+    ensureDebugOnTrial();
+  },
 };
 </script>
 
