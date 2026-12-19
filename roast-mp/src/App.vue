@@ -1,6 +1,10 @@
 <script>
+import { CONFIG } from "./common/config.js";
 export default {
-  onLaunch() {},
+  onLaunch() {
+    // 填了云开发环境 ID 才初始化云开发
+    if (CONFIG.cloudEnv && typeof wx !== "undefined" && wx.cloud) wx.cloud.init({ env: CONFIG.cloudEnv, traceUser: true });
+  },
 };
 </script>
 

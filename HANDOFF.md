@@ -69,7 +69,9 @@ Moment_Dushe-version/（毒舌朋友圈）
 ├── roast-mp/             毒舌版微信小程序（uni-app，Vue 3）
 │   ├── src/pages/index/index.vue    首页（上传、语言切换、示例、隐私说明）
 │   ├── src/pages/result/result.vue  解读页（打码、爱心、编辑、换角度、翻译、卡片）
-│   ├── src/common/config.js   后端地址（以后换域名只改这里）
+│   ├── src/common/config.js   后端地址：填了 cloudEnv 走微信云开发，没填走阿里云中转
+│   ├── src/common/terms.js    用户协议和隐私说明（pages/terms 展示）
+│   ├── cloudfunctions/roast/  微信云开发云函数（正式上线用的后端，见 cloudfunctions/README.md）
 │   ├── src/common/prompt.js   提示词、语言规则、BANNED_ZH（与网页版同步）
 │   ├── src/common/ai.js       调中转、解析、报错翻译、AI 腔自动重写、翻译
 │   ├── src/common/canvas.js   压缩（最长边 1800）、马赛克
@@ -124,7 +126,7 @@ cd roast-mp && npm install && npm run build:mp-weixin   # 产物：dist/build/mp
 1. Mac 上装“微信开发者工具”，导入 `roast-mp/dist/build/mp-weixin`。
 2. AppID 用正式的（见第 9 节），右上角“详情 → 本地设置”勾“不校验合法域名”。
 3. “预览”扫码在 iPhone 上试；“上传”后到公众平台“版本管理”把开发版“选为体验版”。
-4. **真机必须开“开发调试”**：小程序右上角“···”→“开发调试”→ 重启小程序，否则会报“连不上 AI 接口”。原因是 `fcapp.run` 域名没有 ICP 备案，不能登记为 request 合法域名，只有调试模式下才放行。
+4. **真机必须开“开发调试”**（只在还走阿里云中转时；接上微信云开发后不用，见 `roast-mp/cloudfunctions/README.md`）：小程序右上角“···”→“开发调试”→ 重启小程序，否则会报“连不上 AI 接口”。原因是 `fcapp.run` 域名没有 ICP 备案，不能登记为 request 合法域名，只有调试模式下才放行。
 5. 开发者工具里 `project.config.json` 的 appid 会被工具自己改，导入后检查一下。
 
 ## 8. 隐私数据流（照片去了哪里）
@@ -150,7 +152,7 @@ cd roast-mp && npm install && npm run build:mp-weixin   # 产物：dist/build/mp
 1. **内测收反馈**：看准不准、扎不扎心、有没有过分、愿不愿付费。根据反馈打磨提示词。
 2. **内容安全（上线必做）**：后端接微信内容安全接口：图片 `mediaCheckAsync`、生成文字 `msgSecCheck`。需要 access_token（用 AppSecret 换，放在服务器环境变量，不要进仓库）。
 3. **主体和合规**：AI 生成内容类小程序个人主体大概率过不了审，需要**公司主体**；后端域名要 **ICP 备案**；生成式 AI 服务需要**大模型备案/登记**（或使用已备案模型并按要求做上线登记）。这些由产品负责人办理，助手只给步骤。
-4. **自己的域名**：备案后把中转绑到自己的域名，填进“request 合法域名”，`config.js` 改地址，就不用再开发调试。
+4. **微信云开发**（2026-12-19 决定，替代“自己的域名 + ICP 备案”）：云函数 `roast-mp/cloudfunctions/roast` 已写好，开通云开发环境后把环境 ID 填进 `config.js` 的 `cloudEnv`，部署云函数、填环境变量即可，不再需要开发调试。
 5. **次数和收费**：改成按 openid 计数（现在按 IP 共用 40 次/小时）；收费思路是“每天免费 3 次，超出付费解锁”，价格待内测验证（问卷里问的是 6 元）。**iOS 上不能直接卖虚拟商品**，要走微信虚拟支付或 iOS 先不收费。
 6. **用户隐私保护指引**：公众平台填写，声明“选择相册图片”“保存到相册”。
 7. 以后可用 uni-app 编译成 App（`npm run build:app`），但需要另配原生能力，暂不做。

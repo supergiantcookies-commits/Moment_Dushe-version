@@ -50,7 +50,8 @@ function drawCover(ctx, img, x, y, w, h, bg = "#f3eee6") {
 }
 const photoHeight = (img, w) => Math.min(Math.round(w * img.height / img.width), Math.round(w * 2.2));
 function rng(seed) { let s = seed % 2147483647 || 7; return () => (s = s * 16807 % 2147483647) / 2147483647; }
-function dateStr() { const d = new Date(); return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`; }
+// 日期后面带上“AI 生成”标识（《人工智能生成合成内容标识办法》要求显式标识）
+function dateStr() { const d = new Date(); return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()} · ${t("aiMade")}`; }
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath(); ctx.moveTo(x + r, y);
   ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);

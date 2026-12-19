@@ -1,7 +1,8 @@
 {
   "pages": [
     { "path": "pages/index/index", "style": { "navigationBarTitleText": "朋友圈毒舌解读" } },
-    { "path": "pages/result/result", "style": { "navigationBarTitleText": "朋友圈毒舌解读", "disableScroll": false } }
+    { "path": "pages/result/result", "style": { "navigationBarTitleText": "朋友圈毒舌解读", "disableScroll": false } },
+    { "path": "pages/terms/terms", "style": { "navigationBarTitleText": "用户协议和隐私说明" } }
   ],
   "globalStyle": {
     "navigationBarTextStyle": "white",
