@@ -5,7 +5,7 @@
 
 > **第一条规则：不要处理任何密钥。** 仓库是公开的。不要向产品负责人索要 API Key、密码、AppSecret，不要把它们写进代码、提交记录或聊天。密钥只存在阿里云函数的环境变量里，由产品负责人自己管理。
 
-整个 Moment 项目的背景（原版“只陪你看”的情绪解读、研究结论、成本）见仓库根目录的 [`HANDOFF.md`](../HANDOFF.md)。本文件只讲**毒舌版**。
+整个 Moment 项目的背景（原版“只陪你看”的情绪解读、研究结论、成本）见原版仓库 [moment-prototype 的 HANDOFF.md](https://github.com/supergiantcookies-commits/moment-prototype/blob/main/HANDOFF.md)。本仓库只放**毒舌版**（2026-12-19 从 moment-prototype 拆出来，保留了提交历史）。
 
 ---
 
@@ -28,7 +28,7 @@
 
 ## 2. 语气和内容规则（最重要，别改软）
 
-提示词全文在 `roast/index.html` 的 `SYSTEM_PROMPT`，小程序里同一份在 `roast-mp/src/common/prompt.js`。**改提示词时两边一起改。**
+提示词全文在 `index.html` 的 `SYSTEM_PROMPT`，小程序里同一份在 `roast-mp/src/common/prompt.js`。**改提示词时两边一起改。**
 
 核心打法：**抓证据矛盾 → 犀利反问钉死 → 荒唐补刀收尾。**
 - 标杆示范：健身房自拍说打了七十分钟拳，潜台词“**没汗才是硬伤，别装了**”，解读里问“七十分钟是拿嘴打的吗？”，最后补刀“建议下次直接发干冰喷雾，假装自己在火星上流汗”。这是产品负责人认可的味道。
@@ -51,22 +51,21 @@
 - 界面、AI 输出、卡片字体和落款都支持 **中文 / English / 日本語**。
 - 提示词本体是中文；英文、日文时在提示词开头（`LANG_HEAD`）和末尾（`AI_LANG_RULE`）、以及用户消息里都加语言要求，否则模型容易写回中文。英文按英语 roast/脱口秀语气，日文按ツッコミ语气，字数各有规定。
 - 切换语言时，已有解读会调用 AI 翻译并按语言缓存。
-- 文案在 `roast/index.html` 的 `I18N`，小程序在 `roast-mp/src/common/i18n-data.js`（从网页版自动抽出）+ `i18n.js`（小程序专用文案覆盖）。
+- 文案在 `index.html` 的 `I18N`，小程序在 `roast-mp/src/common/i18n-data.js`（从网页版自动抽出）+ `i18n.js`（小程序专用文案覆盖）。
 
 ## 4. 打码和卡片
 
 - **打码**：AI 在同一次回复里返回 `mask` 坐标（0–1 比例），手机端把这些区域打马赛克，框会四周放大一点。用户可以“手动加码”（在图上拖框）、撤销、显示原图。
 - **注意：打码发生在 AI 读完之后，发给 AI 的是没打码的原图**（见第 8 节）。
 - **卡片**：4 种风格 简约 / 插画（黑猫手绘）/ 拍立得 / 夜色，内容是打码后的完整截图（不裁切）+ 潜台词 + 指数 + 解读 + “Moment. 毒舌版”落款。用户选过的风格会记住。小程序里卡片超过 4096 像素高会整体缩小，否则 iPhone 画不出来；画布字体不要写 `-apple-system`，会解析失败。
-- 视觉风格以仓库根目录 [`DESIGN.md`](../DESIGN.md) 为准：暖白纸色、品牌橘、彩铅黑猫。
+- 视觉风格以本仓库 [`DESIGN.md`](DESIGN.md) 为准（从原版复制过来，两边共用一套视觉）：暖白纸色、品牌橘、彩铅黑猫。
 
 ## 5. 代码结构
 
 ```
-moment-prototype/
-├── roast/
-│   ├── index.html        毒舌版网页：单文件，原生 HTML/CSS/JS，无构建
-│   └── HANDOFF.md        本文件
+Moment_Dushe-version/（毒舌朋友圈）
+├── index.html            毒舌版网页：单文件，原生 HTML/CSS/JS，无构建
+├── HANDOFF.md            本文件
 ├── roast-mp/             毒舌版微信小程序（uni-app，Vue 3）
 │   ├── src/pages/index/index.vue    首页（上传、语言切换、示例、隐私说明）
 │   ├── src/pages/result/result.vue  解读页（打码、爱心、编辑、换角度、翻译、卡片）
@@ -78,11 +77,12 @@ moment-prototype/
 │   ├── src/common/store.js    爱心、计数（本机 storage）
 │   ├── src/manifest.json      小程序 AppID 在这里
 │   └── README.md              小程序开发说明和上线清单
-├── proxy/aliyun-fc-index.mjs  阿里云函数中转（网页版、小程序、原版 Moment 共用）
-└── HANDOFF.md / DESIGN.md / docs/   原版 Moment 的交接、设计、研究
+├── proxy/aliyun-fc-index.mjs  阿里云函数中转（网页版、小程序、原版 Moment 共用，两个仓库各存一份副本）
+├── docs/roast-persona.md      毒舌人格和提示词说明
+├── DESIGN.md                  视觉规范（和原版共用）
+└── .github/workflows/pages.yml  推送 main 自动发布网页
 ```
 
-**小程序代码目前在分支 `claude/project-thread-fk6508`，PR #1 还没合并到 main。** 接手前先合并或在这个分支上继续。
 
 打包：
 ```bash
@@ -111,7 +111,7 @@ cd roast-mp && npm install && npm run build:mp-weixin   # 产物：dist/build/mp
 ## 7. 部署和预览（含踩过的坑）
 
 ### 网页版
-推送到 `main` → GitHub Actions 自动发布到 GitHub Pages，网址 `…/moment-prototype/roast/`。
+推送到 `main` → GitHub Actions 自动发布到 GitHub Pages，网址 https://supergiantcookies-commits.github.io/Moment_Dushe-version/ 。（老地址 `…/moment-prototype/roast/` 会自动跳到这里。）
 
 ### 中转函数（不会自动部署！）
 改了 `proxy/aliyun-fc-index.mjs`，必须由产品负责人在阿里云函数计算控制台 → 华东1（杭州）→ `moment-proxy` → 代码 → 在 WebIDE 里改好 → 点**“部署代码”**。
@@ -168,7 +168,7 @@ cd roast-mp && npm install && npm run build:mp-weixin   # 产物：dist/build/mp
 
 1. **不要处理密钥**（API Key、AppSecret、密码），只告诉产品负责人去哪里改。
 2. **改之前先用一两句中文说明**要改什么、为什么，一次只改一件事。
-3. **提示词两边一起改**：`roast/index.html` 和 `roast-mp/src/common/prompt.js`。
+3. **提示词两边一起改**：`index.html` 和 `roast-mp/src/common/prompt.js`。
 4. **改中转一定提醒手动部署**，并说明改了哪几行。
 5. **守住语气**：毒舌、具体、补刀收尾、去 AI 腔；身材可吐槽“秀”，不嘲笑胖丑矮。
 6. 改完在手机尺寸走一遍：上传 → 解读 → 换角度 → 改字 → ♥ → 存卡片（4 种）→ 切三种语言。
