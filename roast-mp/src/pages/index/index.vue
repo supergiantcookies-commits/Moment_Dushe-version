@@ -21,6 +21,7 @@
       <image class="lock" src="/static/icons/lock.svg" />
       <text>{{ T.privacyLine }}</text>
     </view>
+    <view class="terms-link" @tap="openTerms">{{ T.terms }} · {{ T.aiMade }}</view>
 
     <view class="teasers">
       <view v-for="i in [0, 1, 2]" :key="i" :class="['teaser', 'tilt' + i]">
@@ -49,7 +50,7 @@ import { t, lang, setLang } from "../../common/i18n.js";
 import { session, track } from "../../common/store.js";
 
 const KEYS = ["brandTag", "h1", "line", "choose", "touchHint", "teasersLbl", "subLbl", "tPost0", "tPost1", "tPost2", "tSub0", "tSub1", "tSub2",
-  "privacyLine", "privacyTitle", "privacyBody", "privacySmall", "gotIt", "navTitle", "photoReadFail", "shareTitle"];
+  "terms", "aiMade", "privacyLine", "privacyTitle", "privacyBody", "privacySmall", "gotIt", "navTitle", "photoReadFail", "shareTitle"];
 
 export default {
   data() {
@@ -71,6 +72,7 @@ export default {
     return { title: t("shareTitle"), path: "/pages/index/index" };
   },
   methods: {
+    openTerms() { uni.navigateTo({ url: "/pages/terms/terms" }); },
     switchLang(l) {
       if (l === this.L) return;
       setLang(l); this.L = l; track("lang_" + l);
@@ -172,6 +174,7 @@ export default {
 .page .choose{width:608rpx;background:#e95812;min-height:108rpx;border-radius:80rpx;box-shadow:0 5rpx 0 #c7470c,0 12rpx 20rpx rgba(162,73,20,.12);font-size:36rpx;gap:22rpx}
 .choose .ic{padding-right:22rpx;border-right:2rpx solid rgba(255,255,255,.65)}
 .foot{margin-top:16rpx;font-size:25rpx}
+.terms-link{text-align:center;font-size:22rpx;color:#8c8177;text-decoration:underline;padding:4rpx 0 20rpx}
 .teasers{width:658rpx;margin-top:52rpx;gap:52rpx}
 .teaser{position:relative;border:2rpx solid #f0dfc9;background:#fffaf2;padding:38rpx 32rpx 34rpx;box-shadow:0 8rpx 22rpx rgba(91,52,19,.13)}
 .teaser:before{content:"";position:absolute;width:148rpx;height:44rpx;background:rgba(223,196,159,.42);left:50%;top:-22rpx;transform:translateX(-50%) rotate(-5deg)}

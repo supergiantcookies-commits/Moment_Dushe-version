@@ -65,6 +65,10 @@
           <image class="ic" src="/static/icons/card.svg" /><text>{{ T.card }}</text>
         </button>
       </view>
+      <view class="ai-note">
+        <text>{{ T.aiDisclaimer }}</text>
+        <button class="report" open-type="feedback">{{ T.report }}</button>
+      </view>
     </view>
 
     <!-- 存卡片 -->
@@ -104,11 +108,11 @@
 <script>
 import { t, lang, setLang } from "../../common/i18n.js";
 import { session, track, isLiked, toggleLike } from "../../common/store.js";
-import { roast, translateAI } from "../../common/ai.js";
+import { roast, translateAI, forgetImage } from "../../common/ai.js";
 import { getCanvas, compress, pixelate, toDataUrl } from "../../common/canvas.js";
 import { makeCard, CARD_STYLES } from "../../common/card.js";
 
-const KEYS = ["newPhoto", "showOrig", "restoreMask", "maskDone", "maskDraw", "undo", "retry", "done", "tapToEdit", "perspective", "card",
+const KEYS = ["aiDisclaimer", "report", "newPhoto", "showOrig", "restoreMask", "maskDone", "maskDraw", "undo", "retry", "done", "tapToEdit", "perspective", "card",
   "cardTitle", "cardMaking", "cardHintMp", "sendFriend", "saveAlbum"];
 const api = typeof wx !== "undefined" ? wx : uni;
 
@@ -136,6 +140,7 @@ export default {
     maskCount() { return this.aiMasks.length + this.manualMasks.length; },
     maskNote() { this.L; return !this.maskOn ? t("maskOff") : this.maskCount ? t("maskOn", { n: this.maskCount }) : t("maskNone"); },
   },
+  onUnload() { forgetImage(); },
   onLoad() {
     this.canvasQueue = Promise.resolve();
     this.scrollTop = 0;
@@ -194,7 +199,7 @@ export default {
         } else if (mode === "regen" && this.reading) {
           extra = `角度可以不变（上一次是“${this.reading.tag}”），但请换一种写法重新写。`;
         }
-        const result = await roast(this.dataUrl, extra);
+        const result = await roast(this.dataUrl, extra, this.origPath);
         this.stars = result.stars; this.label = result.label;
         this.reading = result.reading;
         this.tr = { [lang.current]: { ...result.reading, label: result.label } };
@@ -407,6 +412,8 @@ export default {
 to{transform:translate(-50%,-65%) scale(1.45);opacity:0}
 }
 .actions{display:flex;gap:22rpx;margin-top:28rpx}
+.ai-note{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4rpx 18rpx;margin-top:26rpx;font-size:22rpx;color:#9a8f84;text-align:center}
+.ai-note .report{display:inline;margin:0;padding:0;background:none;font-size:22rpx;line-height:1.5;color:#9a8f84;text-decoration:underline}
 .actions .btn{flex:1;padding:0 20rpx;font-size:29rpx}
 .chips{display:flex;gap:14rpx;margin-bottom:28rpx}
 .chip{flex:1;text-align:center;padding:16rpx 0;border-radius:44rpx;background:#f1ede6;font-size:27rpx}

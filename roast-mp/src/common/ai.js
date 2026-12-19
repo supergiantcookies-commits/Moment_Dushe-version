@@ -18,6 +18,39 @@ function post(body) {
   });
 }
 
+// 微信云开发：同一张截图只传一次云存储，换角度、重写都复用；换新截图时删掉旧的
+const uploaded = { path: "", fileID: "" };
+function uploadImage(path) {
+  if (uploaded.path === path && uploaded.fileID) return Promise.resolve(uploaded.fileID);
+  const old = uploaded.fileID;
+  if (old) wx.cloud.deleteFile({ fileList: [old] }).catch(() => {});
+  uploaded.path = ""; uploaded.fileID = "";
+  return wx.cloud.uploadFile({
+    cloudPath: `roast-tmp/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`,
+    filePath: path,
+  }).then(r => { uploaded.path = path; uploaded.fileID = r.fileID; return r.fileID; });
+}
+export function forgetImage() {
+  if (CONFIG.cloudEnv && uploaded.fileID) wx.cloud.deleteFile({ fileList: [uploaded.fileID] }).catch(() => {});
+  uploaded.path = ""; uploaded.fileID = "";
+}
+
+// 统一出口：返回 { statusCode, data }，和 uni.request 的结果长得一样，报错翻译共用一套
+async function send(body, kind, imagePath) {
+  if (!CONFIG.cloudEnv) return post(body);
+  let imageFileID = "";
+  try {
+    if (imagePath) {
+      imageFileID = await uploadImage(imagePath);
+      for (const m of body.messages) if (Array.isArray(m.content)) for (const p of m.content) if (p.type === "image_url") p.image_url.url = "cloud-image";
+    }
+    const r = await wx.cloud.callFunction({ name: CONFIG.cloudFunction, data: { kind, payload: body, imageFileID } });
+    return r.result || { statusCode: 502, data: "" };
+  } catch (err) {
+    throw new Error(t("errNetwork") + (err && err.errMsg ? "\n（" + err.errMsg + "）" : ""));
+  }
+}
+
 function parseJson(s) { try { return typeof s === "string" ? JSON.parse(s) : (s || {}); } catch (e) { return {}; } }
 
 function likedHint() {
@@ -35,6 +68,7 @@ function errorFrom(res) {
   const att = Array.isArray(err.attempts) ? err.attempts.map(a => a.model + " " + a.status + (a.code ? "/" + a.code : "")).join("，") : "";
   const diag = att ? "\n（" + t("detail") + "：" + att + "）" : "";
   if (err.type === "content_filtered") return new Error(t("errFiltered"));
+  if (err.type === "daily_limit") return new Error(t("errDaily"));
   if (err.type === "rate_limited") return new Error(t("errRate") + diag);
   if (err.type === "quota") return new Error(t("errQuota") + diag);
   if (res.statusCode === 429 || err.type === "busy") return new Error(t("errBusy") + diag);
@@ -49,7 +83,7 @@ function contentOf(res) {
   return typeof c === "string" ? c : JSON.stringify(c);
 }
 
-export async function callAI(imageDataUrl, extraInstruction) {
+export async function callAI(imageDataUrl, extraInstruction, imagePath, kind = "roast") {
   const L = lang.current;
   const body = {
     model: CONFIG.model,
@@ -62,7 +96,7 @@ export async function callAI(imageDataUrl, extraInstruction) {
       ] },
     ],
   };
-  const res = await post(body);
+  const res = await send(body, kind, imagePath);
   if (res.statusCode < 200 || res.statusCode >= 300) throw errorFrom(res);
   return parseResult(contentOf(res));
 }
@@ -93,12 +127,12 @@ export function parseResult(text) {
 }
 
 // 生成一次解读：中文里冒出禁用的 AI 腔句式，就自动重写一次
-export async function roast(imageDataUrl, extra) {
-  let result = await callAI(imageDataUrl, extra);
+export async function roast(imageDataUrl, extra, imagePath) {
+  let result = await callAI(imageDataUrl, extra, imagePath);
   const r = result.reading;
   const bad = lang.current === "zh" && (r.subtext + r.text).match(BANNED_ZH);
   if (bad) {
-    try { result = await callAI(imageDataUrl, (extra || "") + `上一版用了禁用的句式“${bad[0]}”，请保持同样的犀利程度重写，subtext 和 text 都不要出现“不是……是……”“仿佛”这类句式。`); } catch (e) {}
+    try { result = await callAI(imageDataUrl, (extra || "") + `上一版用了禁用的句式“${bad[0]}”，请保持同样的犀利程度重写，subtext 和 text 都不要出现“不是……是……”“仿佛”这类句式。`, imagePath, "rewrite"); } catch (e) {}
   }
   return result;
 }
@@ -111,7 +145,7 @@ export async function translateAI(src, to) {
       { role: "user", content: JSON.stringify(src) },
     ],
   };
-  const res = await post(body);
+  const res = await send(body, "translate");
   if (res.statusCode < 200 || res.statusCode >= 300) throw new Error(t("trFail"));
   const m = contentOf(res).match(/\{[\s\S]*\}/);
   if (!m) throw new Error(t("trFail"));

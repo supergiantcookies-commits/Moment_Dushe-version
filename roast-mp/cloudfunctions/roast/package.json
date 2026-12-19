@@ -1,0 +1,9 @@
+{
+  "name": "roast",
+  "version": "1.0.0",
+  "description": "毒舌朋友圈：调用千问并做每日计次和内容安全",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~3.0.1"
+  }
+}
