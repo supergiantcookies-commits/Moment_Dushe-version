@@ -4,11 +4,11 @@
     { "path": "pages/result/result", "style": { "navigationBarTitleText": "朋友圈毒舌解读", "disableScroll": false } }
   ],
   "globalStyle": {
-    "navigationBarTextStyle": "black",
+    "navigationBarTextStyle": "white",
     "navigationBarTitleText": "朋友圈毒舌解读",
-    "navigationBarBackgroundColor": "#fdfbf6",
-    "backgroundColor": "#fdfbf6",
-    "backgroundColorTop": "#fdfbf6",
-    "backgroundColorBottom": "#fdfbf6"
+    "navigationBarBackgroundColor": "#161515",
+    "backgroundColor": "#161515",
+    "backgroundColorTop": "#161515",
+    "backgroundColorBottom": "#161515"
   }
 }
